@@ -2,7 +2,8 @@
 
 > **🚀 国内版（推荐）：<https://dead-peafowl-d2g537d5v172c5ab6-1551002451.tcloudbaseapp.com/>**
 > 腾讯云开发 CloudBase 静态托管，上海地域国内 CDN，视频秒开；体验版环境有效期至 2027-06-04（到期前 1 个月内可在控制台免费续期 6 个月）。
-> GitHub 仓库仅作代码备份：<https://github.com/yfzdz4jmcr-dev/liuqiyao>（其 Pages 网站已于 2026-12-04 下线，原始视频也保留在该仓库的 git 历史中）
+> GitHub Pages 国际版（对照/备用）：<https://yfzdz4jmcr-dev.github.io/liuqiyao/>
+> 大陆访问速度不稳定时，以国内版为准；仓库同时是代码备份（原始视频保留在其 git 历史中）。
 > 国内版二维码：`扫码打开-假如你是刘启耀-国内版.png`；局域网现场保底：双击 `启动手机预览.command`。
 >
 > **国内版更新方法**（改完本地文件后，双击 `部署国内版.command` 即可，或手动执行）：
