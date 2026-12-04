@@ -2,7 +2,7 @@
 
 > **🚀 国内版（推荐）：<https://dead-peafowl-d2g537d5v172c5ab6-1551002451.tcloudbaseapp.com/>**
 > 腾讯云开发 CloudBase 静态托管，上海地域国内 CDN，视频秒开；体验版环境有效期至 2027-06-04（到期前 1 个月内可在控制台免费续期 6 个月）。
-> **国际版（备份）：<https://yfzdz4jmcr-dev.github.io/liuqiyao/>**（GitHub Pages）
+> GitHub 仓库仅作代码备份：<https://github.com/yfzdz4jmcr-dev/liuqiyao>（其 Pages 网站已于 2026-12-04 下线，原始视频也保留在该仓库的 git 历史中）
 > 国内版二维码：`扫码打开-假如你是刘启耀-国内版.png`；局域网现场保底：双击 `启动手机预览.command`。
 >
 > **国内版更新方法**（改完本地文件后，双击 `部署国内版.command` 即可，或手动执行）：
@@ -12,7 +12,7 @@
 > cp -R index.html assets /tmp/deploy-stage/   # 只部署站点文件，不带 .git 等
 > tcb hosting deploy /tmp/deploy-stage / -e dead-peafowl-d2g537d5v172c5ab6
 > ```
-> **国际版更新方法**：`git add -A && git commit -m "说明" && git push`
+> **代码备份**：改动可用 `git add -A && git commit -m "说明" && git push` 推到 GitHub 仓库留存（该仓库不再对外提供网页）。
 
 面向手机端的互动式党史情景页：三幕抉择（饥寒 / 归队 / 生计），每个选择对应不同结局，
 并与历史上的真实抉择（1935–1937 年，腰缠党的经费讨饭两年，分文未少）逐幕对照。
