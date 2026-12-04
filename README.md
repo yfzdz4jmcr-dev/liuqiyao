@@ -1,5 +1,13 @@
 # 人生抉择 · 假如你是刘启耀
 
+> **🚀 线上地址：<https://yfzdz4jmcr-dev.github.io/liuqiyao/>**
+> 仓库：<https://github.com/yfzdz4jmcr-dev/liuqiyao>（GitHub Pages，main 分支根目录自动部署）
+> `扫码打开-假如你是刘启耀.png` 为该网址的分享二维码，可直接投屏。
+
+**更新流程**：改动本地文件后执行
+`git add -A && git commit -m "说明" && git push`，
+约 1 分钟后线上自动更新。
+
 面向手机端的互动式党史情景页：三幕抉择（饥寒 / 归队 / 生计），每个选择对应不同结局，
 并与历史上的真实抉择（1935–1937 年，腰缠党的经费讨饭两年，分文未少）逐幕对照。
 
