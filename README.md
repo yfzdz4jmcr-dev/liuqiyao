@@ -5,10 +5,12 @@
 > **国际版（备份）：<https://yfzdz4jmcr-dev.github.io/liuqiyao/>**（GitHub Pages）
 > 国内版二维码：`扫码打开-假如你是刘启耀-国内版.png`；局域网现场保底：双击 `启动手机预览.command`。
 >
-> **国内版更新方法**（改完本地文件后）：
+> **国内版更新方法**（改完本地文件后，双击 `部署国内版.command` 即可，或手动执行）：
 > ```bash
-> npm i -g @cloudbase/cli          # 首次需安装并 tcb login 扫码登录
-> tcb hosting deploy ./ / -e dead-peafowl-d2g537d5v172c5ab6
+> npm i -g @cloudbase/cli   # 仅首次需要；然后 tcb login 扫码登录一次
+> rm -rf /tmp/deploy-stage && mkdir -p /tmp/deploy-stage
+> cp -R index.html assets /tmp/deploy-stage/   # 只部署站点文件，不带 .git 等
+> tcb hosting deploy /tmp/deploy-stage / -e dead-peafowl-d2g537d5v172c5ab6
 > ```
 > **国际版更新方法**：`git add -A && git commit -m "说明" && git push`
 
