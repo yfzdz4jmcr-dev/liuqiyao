@@ -835,10 +835,11 @@ main{position:relative;z-index:1}
   border:1px solid rgba(60,42,24,.28);box-shadow:0 10px 26px rgba(45,30,18,.18);
   isolation:isolate;
 }
-.stage video,.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-.stage video{z-index:2}
+.stage img,.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.stage img{z-index:2;opacity:0;transition:opacity .9s ease}
+.stage.live img{opacity:1}
 .stage svg{z-index:1}
-.stage.no-motion video{display:none}
+.stage.no-motion img{display:none}
 .stage-cap{
   position:absolute;z-index:3;left:0;right:0;bottom:0;padding:28px 13px 10px;
   font-size:11.5px;letter-spacing:.1em;color:#f3e9d3;
@@ -846,25 +847,7 @@ main{position:relative;z-index:1}
 }
 .stage-cap span{opacity:.86}
 
-/* ===== 载入与转场动效（掩盖网络等待，增强节奏） ===== */
-.stage video{opacity:0;transition:opacity .9s ease}
-.stage.live video{opacity:1}
-.stage.loading svg{animation:stageBreath 2.2s ease-in-out infinite}
-@keyframes stageBreath{0%,100%{opacity:.66}50%{opacity:1}}
-.stage.loading::before{
-  content:"";position:absolute;z-index:4;left:calc(50% - 13px);top:calc(50% - 30px);
-  width:26px;height:26px;border-radius:50%;
-  border:2px solid rgba(243,233,211,.30);border-top-color:#e8c88f;
-  animation:stageSpin 1s linear infinite;
-}
-.stage.loading::after{
-  content:"影像载入中";position:absolute;z-index:4;left:0;right:0;top:calc(50% + 14px);
-  text-align:center;font-size:11.5px;letter-spacing:.34em;text-indent:.34em;
-  color:#f3e9d3;text-shadow:0 1px 10px rgba(0,0,0,.6);
-  animation:capPulse 1.8s ease-in-out infinite;
-}
-@keyframes stageSpin{to{transform:rotate(360deg)}}
-@keyframes capPulse{0%,100%{opacity:.55}50%{opacity:.95}}
+/* ===== 转场动效 ===== */
 .stage-enter{animation:stageIn .65s cubic-bezier(.2,.7,.3,1) both}
 @keyframes stageIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 .stage-cap{animation:rise .6s ease .25s both}
@@ -878,8 +861,7 @@ main{position:relative;z-index:1}
 .fb{animation:fbIn .6s cubic-bezier(.2,.7,.3,1) both}
 @keyframes fbIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .stage video{transition:none}
-  .stage.loading svg,.stage.loading::before,.stage.loading::after{animation:none}
+  .stage img{transition:none}
   .stage-enter,.stage-cap,.step,#s-story p,.opt,.fb{animation:none}
 }
 
@@ -1333,7 +1315,7 @@ main{position:relative;z-index:1}
   /* ================= 三幕数据 ================= */
   var SCENES = [
     {
-      num: "壹", label: "饥寒", art: "temple", video: "assets/videos/scene2.mp4",
+      num: "壹", label: "饥寒", art: "temple", still: "assets/stills/scene2.webp",
       era: "第一幕 · 1934 年冬 — 1935 年春 · 赣南山区",
       title: "饥寒之考", sub: "宁忍饥挨饿，不碰公库半分",
       caption: "破庙苦雨 · 那只缝死的衣袋",
@@ -1360,7 +1342,7 @@ main{position:relative;z-index:1}
       }
     },
     {
-      num: "贰", label: "归队", art: "checkpoint", video: "assets/videos/scene1.mp4",
+      num: "贰", label: "归队", art: "checkpoint", still: "assets/stills/scene1.webp",
       era: "第二幕 · 1935 — 1936 年 · 遂川、万安、泰和一带",
       title: "归队之考", sub: "放弃冒险闯关，坚守经费为先",
       caption: "封锁线外 · 岗哨林立，盘查甚严",
@@ -1387,7 +1369,7 @@ main{position:relative;z-index:1}
       }
     },
     {
-      num: "叁", label: "生计", art: "gold", video: "assets/videos/scene6.mp4",
+      num: "叁", label: "生计", art: "gold", still: "assets/stills/scene6.webp",
       era: "第三幕 · 1936 — 1937 年初 · 泰和",
       title: "生计之考", sub: "不靠公款谋生存，自食其力守初心",
       caption: "泰和清晨 · 红布里原封不动的经费",
@@ -1526,60 +1508,22 @@ main{position:relative;z-index:1}
     return "";
   }
 
-  /* ---------- 舞台：Blob 载入 + 动图 + 静态兜底 ----------
-     部分静态托管对 .mp4 不提供 206 分段响应，而移动端媒体管线强依赖 Range；
-     故先用 fetch 将整段视频拉成 Blob 再交给 <video>，全平台绕开该限制。
-     文件小于 1.3MB 且走 CDN，整段拉取通常不足 0.5s。 */
-  var blobCache = {};
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function mountStage(el, art, video, caption) {
+  /* ---------- 舞台：静态剧照 + 插画兜底 ----------
+     视频整体换为精选剧照（WebP，每张约 40KB），加载负担从 3.5MB 降至数百 KB；
+     剧照未就绪时插画先行呈现，就绪后渐显叠入；加载失败则停留插画。 */
+  function mountStage(el, art, still, caption) {
     el.classList.remove("no-motion", "live");
-    if (reduceMotion) {
-      el.innerHTML = art() + (caption ? '<div class="stage-cap"><span>' + caption + '</span></div>' : "");
-      el.classList.add("no-motion");
-      return;
-    }
-    el.classList.add("loading");
     el.classList.remove("stage-enter"); void el.offsetWidth; el.classList.add("stage-enter");
     el.innerHTML = art() +
-      '<video muted loop playsinline webkit-playsinline aria-hidden="true"></video>' +
+      '<img src="' + still + '" alt="" aria-hidden="true">' +
       (caption ? '<div class="stage-cap"><span>' + caption + '</span></div>' : "");
 
-    var v = el.querySelector("video");
-    if (!v) return;
-    v.muted = true;
-    v.setAttribute("muted", "");
-    var failed = false;
-    function fallback() {
-      if (failed) return;
-      failed = true;
-      el.classList.remove("loading", "live");
-      el.classList.add("no-motion");
-    }
-    var timer = setTimeout(function () { if (v.readyState < 2) fallback(); }, 9000);
-    v.addEventListener("error", fallback, { once: true });
-    v.addEventListener("loadeddata", function () {
-      clearTimeout(timer);
-      el.classList.remove("loading");
-      el.classList.add("live");
-      var p = v.play();
-      if (p && p.catch) p.catch(function () {});
-    }, { once: true });
-    /* 个别手机系统（如 iOS 低电量模式）会拦自动播放：保留画面，点一下即可续播 */
-    v.addEventListener("pointerdown", function () {
-      if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-    });
-
-    function attach(url) { if (!failed) v.src = url; }
-    if (blobCache[video]) { attach(blobCache[video]); return; }
-    fetch(video)
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
-      .then(function (b) {
-        if (failed) return;
-        blobCache[video] = URL.createObjectURL(b);
-        attach(blobCache[video]);
-      })
-      .catch(fallback);
+    var im = el.querySelector("img");
+    if (!im) return;
+    function live() { el.classList.add("live"); }
+    if (im.complete && im.naturalWidth) live();
+    else im.addEventListener("load", live, { once: true });
+    im.addEventListener("error", function () { el.classList.remove("live"); el.classList.add("no-motion"); }, { once: true });
   }
 
   /* ---------- 幕次 ---------- */
@@ -1615,7 +1559,7 @@ main{position:relative;z-index:1}
     sFb.classList.add("hidden");
     sFb.innerHTML = "";
 
-    mountStage(sStage, ART[s.art], s.video, s.caption);
+    mountStage(sStage, ART[s.art], s.still, s.caption);
     show("view-scene");
   }
 
@@ -1776,7 +1720,7 @@ main{position:relative;z-index:1}
   });
 
   /* ================= 初始化封面 ================= */
-  mountStage($("cover-stage"), ART.lamp, "assets/videos/cover.mp4", "一九三四 — 一九三七 · 一盏灯、一只竹篮、十三根金条");
+  mountStage($("cover-stage"), ART.lamp, "assets/stills/cover.webp", "一九三四 — 一九三七 · 一盏灯、一只竹篮、十三根金条");
 })();
 </script>
 </body>
